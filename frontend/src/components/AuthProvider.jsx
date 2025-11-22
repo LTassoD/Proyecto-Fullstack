@@ -3,6 +3,29 @@ import { useNavigate } from 'react-router-dom';
 import { loginApi, registerApi, setAuthToken } from '../services/api';
 
 const AuthContext = createContext(null);
+const ROLE_MAP_KEY = 'appRoleByEmail';
+
+function readRoleMap() {
+  try {
+    return JSON.parse(localStorage.getItem(ROLE_MAP_KEY)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function persistRole(email, appRole) {
+  const map = readRoleMap();
+  map[email] = appRole;
+  localStorage.setItem(ROLE_MAP_KEY, JSON.stringify(map));
+}
+
+function deriveAppRole(user, fallback = 'ejecutivo') {
+  if (!user) return null;
+  const map = readRoleMap();
+  if (user.roles?.includes('ADMIN')) return 'superadmin';
+  if (map[user.email]) return map[user.email];
+  return fallback;
+}
 
 export function AuthProvider({ children }) {
   const navigate = useNavigate();
@@ -32,15 +55,24 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const data = await loginApi({ email, password });
+    const resolvedRole = deriveAppRole(data.user);
     setToken(data.token);
-    setUser(data.user);
+    setUser({ ...data.user, appRole: resolvedRole });
+    if (resolvedRole !== 'superadmin') persistRole(data.user.email, resolvedRole);
     navigate('/');
   };
 
   const register = async (payload) => {
-    const data = await registerApi(payload);
+    const { appRole = 'ejecutivo', ...rest } = payload;
+    const data = await registerApi({
+      ...rest,
+      appRole,
+      admin: appRole === 'superadmin',
+    });
+    const resolvedRole = appRole === 'superadmin' ? 'superadmin' : appRole;
+    persistRole(data.user.email, resolvedRole);
     setToken(data.token);
-    setUser(data.user);
+    setUser({ ...data.user, appRole: resolvedRole });
     navigate('/');
   };
 
@@ -55,7 +87,9 @@ export function AuthProvider({ children }) {
       token,
       user,
       isAuthenticated: Boolean(token),
-      role: user?.role,
+      role: user?.appRole || deriveAppRole(user),
+      appRole: user?.appRole || deriveAppRole(user),
+      roles: user?.roles || [],
       login,
       logout,
       register,

@@ -20,7 +20,9 @@ export async function loginApi(credentials) {
 }
 
 export async function registerApi(payload) {
-  const { data } = await api.post('/auth/register', payload);
+  const { appRole, ...rest } = payload;
+  const role = appRole ? appRole.toUpperCase() : undefined;
+  const { data } = await api.post('/auth/register', { ...rest, role });
   return data;
 }
 
@@ -31,6 +33,11 @@ export async function fetchProductos() {
 
 export async function fetchPedidos() {
   const { data } = await api.get('/pedidos');
+  return data;
+}
+
+export async function createPedido(body) {
+  const { data } = await api.post('/pedidos', body);
   return data;
 }
 

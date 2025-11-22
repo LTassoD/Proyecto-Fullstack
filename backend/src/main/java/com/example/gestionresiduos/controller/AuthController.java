@@ -5,7 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 record LoginRequest(String email, String password) { }
-record RegisterRequest(String name, String email, String password, boolean admin) { }
+record RegisterRequest(String name, String email, String password, Boolean admin, String role) { }
 
 @RestController
 @RequestMapping("/api/auth")
@@ -25,6 +25,12 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
-        return ResponseEntity.ok(authService.register(request.name(), request.email(), request.password(), request.admin()));
+        return ResponseEntity.ok(authService.register(
+                request.name(),
+                request.email(),
+                request.password(),
+                request.admin(),
+                request.role()
+        ));
     }
 }

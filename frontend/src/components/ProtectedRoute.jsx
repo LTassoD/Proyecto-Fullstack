@@ -8,7 +8,13 @@ export function ProtectedRoute({ children }) {
 }
 
 export function AdminRoute({ children }) {
-  const { role } = useAuth();
-  if (role !== 'ADMIN') return <Navigate to="/" replace />;
+  const { appRole } = useAuth();
+  if (appRole !== 'superadmin') return <Navigate to="/" replace />;
+  return children;
+}
+
+export function RoleRoute({ allowed = [], children }) {
+  const { appRole } = useAuth();
+  if (!allowed.includes(appRole)) return <Navigate to="/" replace />;
   return children;
 }

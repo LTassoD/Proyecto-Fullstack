@@ -30,17 +30,38 @@ public class AuthService {
         return new AuthResponse(token, user);
     }
 
-    public AuthResponse register(String name, String email, String password, boolean admin) {
+    public AuthResponse register(String name, String email, String password, Boolean adminFlag, String roleName) {
         Optional<User> existing = userRepository.findByEmail(email);
         if (existing.isPresent()) throw new RuntimeException("Email ya registrado");
+        boolean isAdmin = Boolean.TRUE.equals(adminFlag);
         User user = new User();
         user.setName(name);
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(password));
-        user.setRoles(admin ? Set.of(Role.ADMIN, Role.USER) : Set.of(Role.USER));
+        user.setRoles(resolveRoles(isAdmin, roleName));
         userRepository.save(user);
         String token = jwtUtil.generateToken(user.getEmail(), user.getRoles());
         return new AuthResponse(token, user);
+    }
+
+    private Set<Role> resolveRoles(boolean isAdmin, String roleName) {
+        if (isAdmin) {
+            return Set.of(Role.ADMIN, Role.EJECUTIVO, Role.COORDINADOR, Role.USER);
+        }
+        Role parsed = parseRole(roleName);
+        if (parsed == Role.COORDINADOR) return Set.of(Role.COORDINADOR, Role.USER);
+        if (parsed == Role.EJECUTIVO) return Set.of(Role.EJECUTIVO, Role.USER);
+        // valor por defecto para compatibilidad
+        return Set.of(Role.EJECUTIVO, Role.USER);
+    }
+
+    private Role parseRole(String roleName) {
+        if (roleName == null || roleName.isBlank()) return null;
+        try {
+            return Role.valueOf(roleName.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     public record AuthResponse(String token, User user) { }

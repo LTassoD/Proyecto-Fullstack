@@ -28,7 +28,8 @@ public class SecurityConfig {
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**", "/swagger-ui/**", "/v3/api-docs/**", "/h2-console/**").permitAll()
-                        .requestMatchers("/api/productos/**").hasRole("ADMIN")
+                        .requestMatchers("/api/productos/**").hasRole("ADMIN") // superadmin
+                        .requestMatchers("/api/pedidos/**").hasAnyRole("ADMIN", "EJECUTIVO", "COORDINADOR")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

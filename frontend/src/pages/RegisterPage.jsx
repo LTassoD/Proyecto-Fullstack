@@ -3,7 +3,7 @@ import { useAuth } from '../components/AuthProvider';
 
 export default function RegisterPage() {
   const { register } = useAuth();
-  const [form, setForm] = useState({ name: '', email: '', password: '' });
+  const [form, setForm] = useState({ name: '', email: '', password: '', appRole: 'ejecutivo' });
   const [error, setError] = useState(null);
 
   const handleChange = (e) => {
@@ -55,6 +55,22 @@ export default function RegisterPage() {
             onChange={handleChange}
             required
           />
+        </div>
+        <div className="mb-3">
+          <label className="form-label">Perfil</label>
+          <select
+            name="appRole"
+            className="form-select"
+            value={form.appRole}
+            onChange={handleChange}
+          >
+            <option value="superadmin">Superadministrador</option>
+            <option value="ejecutivo">Ejecutivo (crea órdenes y revisa rutas)</option>
+            <option value="coordinador">Coordinador (asigna rutas, camiones, choferes)</option>
+          </select>
+          <div className="form-text">
+            Superadministrador se mapea al rol ADMIN del backend; los otros perfiles son de operación.
+          </div>
         </div>
         {error && <div className="alert alert-danger">{error}</div>}
         <button type="submit" className="btn btn-success w-100">

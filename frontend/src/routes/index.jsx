@@ -1,11 +1,14 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from '../pages/LoginPage';
 import RegisterPage from '../pages/RegisterPage';
-import HomePage from '../pages/HomePage';
+import RoleLanding from '../pages/RoleLanding';
 import ProductosPage from '../pages/ProductosPage';
 import PedidosPage from '../pages/PedidosPage';
 import PerfilPage from '../pages/PerfilPage';
-import { ProtectedRoute, AdminRoute } from '../components/ProtectedRoute';
+import SuperAdminDashboard from '../pages/SuperAdminDashboard';
+import EjecutivoDashboard from '../pages/EjecutivoDashboard';
+import CoordinadorDashboard from '../pages/CoordinadorDashboard';
+import { ProtectedRoute, AdminRoute, RoleRoute } from '../components/ProtectedRoute';
 
 export default function RoutesConfig() {
   return (
@@ -17,7 +20,37 @@ export default function RoutesConfig() {
         path="/"
         element={
           <ProtectedRoute>
-            <HomePage />
+            <RoleLanding />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/superadmin"
+        element={
+          <ProtectedRoute>
+            <RoleRoute allowed={['superadmin']}>
+              <SuperAdminDashboard />
+            </RoleRoute>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/ejecutivo"
+        element={
+          <ProtectedRoute>
+            <RoleRoute allowed={['ejecutivo', 'superadmin']}>
+              <EjecutivoDashboard />
+            </RoleRoute>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/coordinador"
+        element={
+          <ProtectedRoute>
+            <RoleRoute allowed={['coordinador', 'superadmin']}>
+              <CoordinadorDashboard />
+            </RoleRoute>
           </ProtectedRoute>
         }
       />
@@ -35,7 +68,9 @@ export default function RoutesConfig() {
         path="/pedidos"
         element={
           <ProtectedRoute>
-            <PedidosPage />
+            <RoleRoute allowed={['ejecutivo', 'coordinador', 'superadmin']}>
+              <PedidosPage />
+            </RoleRoute>
           </ProtectedRoute>
         }
       />

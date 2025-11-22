@@ -1,10 +1,10 @@
 import RoutesConfig from './routes';
-import Navbar from './components/Navbar';
+import TopNav from './ui/organisms/TopNav';
 
 function App() {
   return (
     <>
-      <Navbar />
+      <TopNav />
       <RoutesConfig />
     </>
   );
