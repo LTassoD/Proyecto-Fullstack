@@ -1,12 +1,12 @@
 package com.example.gestionresiduos.ui.nav
 
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.compose.rememberNavController
 import com.google.accompanist.navigation.animation.AnimatedNavHost
 import com.google.accompanist.navigation.animation.composable
-import com.google.accompanist.navigation.animation.ExperimentalAnimationApi
 
 // Importa tus pantallas (asegúrate de tenerlas en ui/screens)
 import com.example.gestionresiduos.ui.screens.LoginScreen
@@ -15,6 +15,14 @@ import com.example.gestionresiduos.ui.screens.RutaDetalleScreen
 import com.example.gestionresiduos.ui.screens.OrdenServicioScreen
 import com.example.gestionresiduos.ui.screens.AdminHomeScreen
 import com.example.gestionresiduos.ui.screens.AdminClientesScreen
+import com.example.gestionresiduos.ui.screens.RutasDelDiaScreen
+import com.example.gestionresiduos.ui.screens.PuntoDetalleScreen
+import com.example.gestionresiduos.ui.screens.CapturaFotosScreen
+import com.example.gestionresiduos.ui.screens.HistorialRutasScreen
+import com.example.gestionresiduos.ui.screens.AdminUsuariosScreen
+import com.example.gestionresiduos.ui.screens.AdminVehiculosScreen
+import com.example.gestionresiduos.ui.screens.AdminMaterialesScreen
+import com.example.gestionresiduos.ui.screens.AdminReportesScreen
 
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
@@ -72,9 +80,11 @@ fun AppNavHost() {
             popEnterTransition = { slideInFromLeft() },
             popExitTransition = { slideOutToRight() }
         ) {
+            val rutaId = it.arguments?.getString("rutaId") ?: return@composable
             RutaDetalleScreen(
-                onOpenOS = { rutaId, puntoId ->
-                    nav.navigate(Route.OrdenServicio.build(rutaId, puntoId))
+                rutaId = rutaId,
+                onOpenOS = { rutaSel, puntoId ->
+                    nav.navigate(Route.OrdenServicio.build(rutaSel, puntoId))
                 }
             )
         }

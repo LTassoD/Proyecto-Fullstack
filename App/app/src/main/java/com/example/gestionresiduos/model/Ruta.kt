@@ -7,5 +7,7 @@ data class Ruta(
     val id: String,                      // Identificador único de la ruta
     val fecha: LocalDate,                // Fecha programada de la ruta
     val choferId: String,                // ID del chofer asignado
-    val puntos: List<PuntoRecoleccion>   // Lista de puntos incluidos en la ruta
+    val puntos: List<PuntoRecoleccion>,  // Lista de puntos incluidos en la ruta
+    val vehiculo: Vehiculo? = null,      // Camión asignado (opcional)
+    val cumplimiento: Int = 0            // % de cumplimiento de la ruta
 )

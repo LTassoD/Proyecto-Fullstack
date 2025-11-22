@@ -7,5 +7,9 @@ data class OrdenServicio(
     val puntoId: String,             // Punto específico donde se ejecuta
     val estado: EstadoOS,            // Estado actual de la orden (enum)
     val fotos: List<String> = emptyList(), // URLs o paths de fotos adjuntas
-    val observacion: String?         // Texto libre de observación del chofer
+    val observacion: String?,        // Texto libre de observación del chofer
+    val clienteNombre: String? = null,
+    val direccion: String? = null,
+    val tipoResiduo: String? = null,
+    val destinoResiduo: String? = null
 )

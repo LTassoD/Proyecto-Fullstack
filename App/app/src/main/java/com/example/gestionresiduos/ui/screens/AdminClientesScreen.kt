@@ -4,8 +4,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 
 @Composable
-fun AdminUsuariosScreen() {
-    // You can build the UI for this screen later
-    Text(text = "Admin Usuarios Screen")
+fun AdminClientesScreen() {
+    Text(text = "Admin Clientes Screen")
 }
-

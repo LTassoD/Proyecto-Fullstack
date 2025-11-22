@@ -1,6 +1,8 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    // Requerido a partir de Kotlin 2.x para habilitar Compose
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
@@ -28,16 +30,25 @@ android {
             // URL Pública del Gateway en Railway (termina con '/')
             // Reemplaza con tu dominio real de Railway
             buildConfigField("String","BASE_URL","\"https://YOUR-GATEWAY.up.railway.app/\"")
+            // Activa el repositorio en memoria para depurar sin backend real
+            buildConfigField("Boolean","USE_IN_MEMORY_REPO","true")
         }
         release {
             isMinifyEnabled = true
             buildConfigField("String","BASE_URL","\"https://<ingresar-aqui-url>/\"")
+            // En producción se usa siempre el repositorio remoto
+            buildConfigField("Boolean","USE_IN_MEMORY_REPO","false")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 
-    buildFeatures { compose = true }
-    composeOptions { kotlinCompilerExtensionVersion = "latest" }
+    buildFeatures {
+        compose = true
+        // Necesario para generar BuildConfig y usar los campos custom (BASE_URL, USE_IN_MEMORY_REPO)
+        buildConfig = true
+    }
+    // Versión explícita del compilador de Compose compatible con Kotlin 2.x
+    composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
     kotlinOptions { jvmTarget = "17" }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
@@ -75,6 +86,8 @@ dependencies {
 
     // Corrutinas
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+
+    testImplementation("junit:junit:4.13.2")
 
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
 }

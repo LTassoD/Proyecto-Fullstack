@@ -26,6 +26,13 @@ class RemoteRepository : Repository {
     override suspend fun obtenerOrden(rutaId: String, puntoId: String): OrdenServicio =
         api.obtenerOrden(rutaId, puntoId).toDomain()
 
+    override suspend fun ordenesDeRuta(rutaId: String): List<OrdenServicio> {
+        // Endpoint no definido; se debe implementar en backend. Por ahora se obtiene punto a punto.
+        return api.rutaPorId(rutaId).puntos.map { punto ->
+            api.obtenerOrden(rutaId, punto.id).toDomain()
+        }
+    }
+
     override suspend fun iniciarOrden(puntoId: String) {
         api.iniciarOrden(puntoId)
     }
@@ -36,4 +43,21 @@ class RemoteRepository : Repository {
 
     override suspend fun listarClientes(): List<Cliente> =
         api.listarClientes().map { it.toDomain() }
+
+    override suspend fun rutasAdmin(): List<Ruta> =
+        api.rutasParaChofer("") // Placeholder; requiere endpoint específico
+            .map { it.toDomain() }
+
+    override suspend fun crearConductor(nombre: String, rut: String): Usuario {
+        throw UnsupportedOperationException("crearConductor no implementado en repo remoto")
+    }
+
+    override suspend fun crearVehiculo(
+        patente: String,
+        modelo: String,
+        capacidad: String,
+        choferId: String?
+    ): Vehiculo {
+        throw UnsupportedOperationException("crearVehiculo no implementado en repo remoto")
+    }
 }

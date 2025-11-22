@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.animation.ExperimentalAnimationApi::class)
+
 package com.example.gestionresiduos.ui.nav
 
 import androidx.compose.animation.*

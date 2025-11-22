@@ -7,7 +7,6 @@ import com.example.gestionresiduos.repository.remote.dto.LoginResponseDTO
 import com.example.gestionresiduos.repository.remote.dto.OrdenServicioDTO
 import com.example.gestionresiduos.repository.remote.dto.RutaDTO
 import com.example.gestionresiduos.repository.remote.dto.UsuarioDTO
-import com.example.gestionresiduos.repository.r.dto.*
 import retrofit2.http.*
 
 // fijarse bien en las rutas de backend /api/v1/ u otros nombres.
