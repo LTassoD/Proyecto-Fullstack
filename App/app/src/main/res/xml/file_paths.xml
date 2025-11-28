@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Rutas expuestas por FileProvider; ajusta si necesitas más ubicaciones -->
-    <cache-path name="cache" path="." />
-    <files-path name="files" path="." />
-</paths>

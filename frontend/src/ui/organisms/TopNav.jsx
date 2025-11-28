@@ -5,22 +5,21 @@ import StatusPill from '../atoms/StatusPill';
 import { useAuth } from '../../components/AuthProvider';
 
 export default function TopNav() {
-  const { isAuthenticated, logout, user, appRole } = useAuth();
+  const { isAuthenticated, isLoading, logout, user, appRole } = useAuth();
   const navigate = useNavigate();
+
+  if (isLoading) return null;
 
   const menuByRole = {
     superadmin: [
-      { to: '/superadmin', label: 'Superadmin' },
-      { to: '/productos', label: 'Productos' },
-      { to: '/pedidos', label: 'Pedidos' },
+      { to: '/ejecutivo', label: 'Ejecutivo' },
+      { to: '/coordinador', label: 'Coordinador' }
     ],
     ejecutivo: [
-      { to: '/ejecutivo', label: 'Ejecutivo' },
-      { to: '/pedidos', label: 'Pedidos' },
+      { to: '/ejecutivo', label: 'Ejecutivo' }
     ],
     coordinador: [
-      { to: '/coordinador', label: 'Coordinador' },
-      { to: '/pedidos', label: 'Pedidos' },
+      { to: '/coordinador', label: 'Coordinador' }
     ],
   };
 
@@ -39,7 +38,7 @@ export default function TopNav() {
       }}
     >
       <Link to="/" style={{ fontWeight: 800, letterSpacing: 0.4, color: 'var(--primary)' }}>
-        EcoLogística Web
+        Gestión Residuos · v2
       </Link>
 
       <nav style={{ display: 'flex', gap: 12, alignItems: 'center' }}>

@@ -1,5 +1,8 @@
 package com.example.gestionresiduos.service;
 
+import com.example.gestionresiduos.dto.AuthResponse;
+import com.example.gestionresiduos.dto.UserView;
+import com.example.gestionresiduos.exception.ResourceNotFoundException;
 import com.example.gestionresiduos.model.Role;
 import com.example.gestionresiduos.model.User;
 import com.example.gestionresiduos.repository.UserRepository;
@@ -22,17 +25,18 @@ public class AuthService {
     }
 
     public AuthResponse login(String email, String password) {
-        User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
         if (!passwordEncoder.matches(password, user.getPassword())) {
-            throw new RuntimeException("Credenciales inválidas");
+            throw new IllegalArgumentException("Credenciales inválidas");
         }
         String token = jwtUtil.generateToken(user.getEmail(), user.getRoles());
-        return new AuthResponse(token, user);
+        return new AuthResponse(token, toView(user));
     }
 
     public AuthResponse register(String name, String email, String password, Boolean adminFlag, String roleName) {
         Optional<User> existing = userRepository.findByEmail(email);
-        if (existing.isPresent()) throw new RuntimeException("Email ya registrado");
+        if (existing.isPresent()) throw new IllegalArgumentException("Email ya registrado");
         boolean isAdmin = Boolean.TRUE.equals(adminFlag);
         User user = new User();
         user.setName(name);
@@ -41,7 +45,13 @@ public class AuthService {
         user.setRoles(resolveRoles(isAdmin, roleName));
         userRepository.save(user);
         String token = jwtUtil.generateToken(user.getEmail(), user.getRoles());
-        return new AuthResponse(token, user);
+        return new AuthResponse(token, toView(user));
+    }
+
+    public UserView currentUser(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+        return toView(user);
     }
 
     private Set<Role> resolveRoles(boolean isAdmin, String roleName) {
@@ -51,8 +61,7 @@ public class AuthService {
         Role parsed = parseRole(roleName);
         if (parsed == Role.COORDINADOR) return Set.of(Role.COORDINADOR, Role.USER);
         if (parsed == Role.EJECUTIVO) return Set.of(Role.EJECUTIVO, Role.USER);
-        // valor por defecto para compatibilidad
-        return Set.of(Role.EJECUTIVO, Role.USER);
+        return Set.of(Role.USER);
     }
 
     private Role parseRole(String roleName) {
@@ -64,5 +73,7 @@ public class AuthService {
         }
     }
 
-    public record AuthResponse(String token, User user) { }
+    private UserView toView(User user) {
+        return new UserView(user.getId(), user.getName(), user.getEmail(), user.getRoles());
+    }
 }

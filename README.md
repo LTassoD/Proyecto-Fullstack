@@ -1,49 +1,38 @@
 ## Arquitectura fullstack (React + Vite + Spring Boot)
 
-Este proyecto se divide en dos aplicaciones independientes:
-
-- `frontend/`: React + Vite + Bootstrap + Vitest/RTL.
-- `backend/`: Spring Boot (REST) con JWT, roles y JPA.
-
-### Frontend
-- Estructura:
-  - `src/components/`: componentes reutilizables (AuthProvider, ProtectedRoute, layout).
-  - `src/pages/`: páginas principales (Login, Register, Home, Productos, Pedidos, Perfil).
-  - `src/routes/`: configuración de React Router.
-  - `src/services/`: cliente HTTP y servicios de API.
-  - `src/styles/`: estilos globales y CSS modularizado.
-  - `tests/`: pruebas con Vitest + React Testing Library.
-- Comandos:
-  - `npm install`
-  - `npm run dev`
-  - `npm run build`
-  - `npm test`
-- Configura la URL del backend en `src/services/api.js` (variable `API_BASE_URL`) o usando `import.meta.env.VITE_API_BASE_URL`.
+Repositorio con dos apps independientes:
+- `frontend/`: React + Vite, React Router, Atomic Design (atoms/molecules/organisms/templates/pages), AuthProvider con JWT y roles.
+- `backend/`: Spring Boot REST con JWT, roles y JPA; Swagger/OpenAPI; perfiles `dev` (H2) y `prod` (PostgreSQL/Railway).
 
 ### Backend
-- Estructura de paquetes: `controller`, `service`, `repository`, `model`, `security`.
-- Endpoints principales:
-  - `POST /api/auth/register`, `POST /api/auth/login` → JWT.
-  - CRUD: `GET/POST/PUT/DELETE /api/productos`, `.../pedidos`.
-- Seguridad:
-  - Filtro JWT valida y propaga usuario/roles al contexto de Spring Security.
-  - Rutas públicas: `/api/auth/**`, `/swagger-ui/**`, `/v3/api-docs/**`.
-  - Rutas protegidas: resto; rutas admin restringidas a rol `ADMIN`.
-- Base de datos:
-  - Configurada H2 en memoria por defecto (ver `backend/src/main/resources/application.properties`).
-  - Cambia a PostgreSQL/MySQL ajustando `spring.datasource.*`.
-- Documentación OpenAPI: disponible con Springdoc en `/swagger-ui.html`.
-- Comandos (Gradle Wrapper):
-  - `./gradlew bootRun`
-  - `./gradlew test`
+- Paquetes: `controller`, `service`, `repository`, `model`, `security`, `config`.
+- Endpoints: `/api/auth/login`, `/api/auth/register`, `/api/auth/me`; CRUD `/api/productos`, `/api/pedidos`, `/api/usuarios` (solo ADMIN).
+- Seguridad: filtro JWT, rutas públicas `/api/auth/**`, `/swagger-ui/**`, `/v3/api-docs/**`; resto autenticado y roles en controladores.
+- Bases de datos:
+  - `dev`: H2 en memoria (ver `backend/src/main/resources/application-dev.properties`).
+  - `prod` (Railway): usa `application-prod.properties`. Variables necesarias: `SPRING_PROFILES_ACTIVE=prod`, `SPRING_DATASOURCE_URL` (jdbc:postgresql://...), `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `PORT` (lo inyecta Railway).
+- Ejecutar:
+  - `cd backend`
+  - `./gradlew bootRun` (usa perfil `dev` por defecto) o `SPRING_PROFILES_ACTIVE=prod ./gradlew bootRun`.
+  - Swagger UI: `/swagger-ui.html`.
+
+### Frontend
+- Estructura Atomic:
+  - `src/components/atoms`: Button, TextInput, Title, etc.
+  - `src/components/molecules`: LoginForm, etc.
+  - `src/components/organisms`: Navbar, tablas/listas.
+  - `src/components/templates`: AuthTemplate, DashboardTemplate.
+  - `src/pages`: Login, dashboards y vistas de dominio.
+  - `src/routes`: rutas protegidas y por rol.
+  - `src/services`/`src/api`: cliente HTTP con Axios (`API_BASE_URL` via `VITE_API_BASE_URL`) e interceptores JWT.
+- Auth: contexto (`AuthProvider`) persiste token/user en `localStorage`, ProtectedRoute y RoleRoute controlan acceso.
+- Ejecutar:
+  - `cd frontend`
+  - `npm install`
+  - `npm run dev` (Vite)
+  - Configurar `.env` con `VITE_API_BASE_URL` apuntando al backend.
 
 ### Flujo de autenticación
-1. Login (`/api/auth/login`) → devuelve JWT.
-2. El frontend guarda el token en `localStorage` y lo envía en `Authorization: Bearer <token>`.
-3. Rutas protegidas en React verifican autenticación/rol antes de renderizar.
-4. En el backend, el filtro JWT valida token, carga usuario y roles desde base de datos y autoriza según configuración.
-
-### Próximos pasos sugeridos
-- Ajustar modelos y endpoints a tu dominio (rutas, clientes, materiales, vehículos, etc.).
-- Conectar backend a la BD real que uses en producción.
-- Añadir más pruebas de integración/end-to-end según necesidades.
+1. Login (`/api/auth/login`) devuelve JWT + usuario + roles.
+2. Frontend guarda token/user en `localStorage` y envía `Authorization: Bearer <token>` vía interceptor Axios.
+3. Rutas protegidas/RoleRoute validan sesión y rol; el backend autoriza vía SecurityConfig y anotaciones `@PreAuthorize`.

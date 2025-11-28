@@ -1,9 +1,16 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { loginApi, registerApi, setAuthToken } from '../services/api';
+import { loginApi, meApi, registerApi, setAuthToken } from '../services/api';
 
 const AuthContext = createContext(null);
 const ROLE_MAP_KEY = 'appRoleByEmail';
+
+const mapBackendRolesToApp = (roles = []) => {
+  if (roles.includes('ADMIN')) return 'superadmin';
+  if (roles.includes('COORDINADOR')) return 'coordinador';
+  if (roles.includes('EJECUTIVO')) return 'ejecutivo';
+  return 'ejecutivo';
+};
 
 function readRoleMap() {
   try {
@@ -19,14 +26,6 @@ function persistRole(email, appRole) {
   localStorage.setItem(ROLE_MAP_KEY, JSON.stringify(map));
 }
 
-function deriveAppRole(user, fallback = 'ejecutivo') {
-  if (!user) return null;
-  const map = readRoleMap();
-  if (user.roles?.includes('ADMIN')) return 'superadmin';
-  if (map[user.email]) return map[user.email];
-  return fallback;
-}
-
 export function AuthProvider({ children }) {
   const navigate = useNavigate();
   const [token, setToken] = useState(() => localStorage.getItem('token'));
@@ -34,31 +33,46 @@ export function AuthProvider({ children }) {
     const saved = localStorage.getItem('user');
     return saved ? JSON.parse(saved) : null;
   });
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     if (token) {
       setAuthToken(token);
-      localStorage.setItem('token', token);
     } else {
       setAuthToken(null);
-      localStorage.removeItem('token');
     }
   }, [token]);
 
   useEffect(() => {
-    if (user) {
-      localStorage.setItem('user', JSON.stringify(user));
-    } else {
-      localStorage.removeItem('user');
-    }
-  }, [user]);
+    const restore = async () => {
+      try {
+        if (!token) return;
+        if (!user) {
+          const me = await meApi();
+          const appRole = mapBackendRolesToApp(me.roles || []);
+          const safeUser = { ...me, appRole };
+          setUser(safeUser);
+          localStorage.setItem('user', JSON.stringify(safeUser));
+          persistRole(me.email, appRole);
+        }
+      } catch {
+        setToken(null);
+        setUser(null);
+        setAuthToken(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    restore();
+  }, [token]);
 
   const login = async (email, password) => {
     const data = await loginApi({ email, password });
-    const resolvedRole = deriveAppRole(data.user);
+    const appRole = mapBackendRolesToApp(data.user.roles || []);
+    const safeUser = { ...data.user, appRole };
     setToken(data.token);
-    setUser({ ...data.user, appRole: resolvedRole });
-    if (resolvedRole !== 'superadmin') persistRole(data.user.email, resolvedRole);
+    setUser(safeUser);
+    persistRole(data.user.email, appRole);
     navigate('/');
   };
 
@@ -69,16 +83,18 @@ export function AuthProvider({ children }) {
       appRole,
       admin: appRole === 'superadmin',
     });
-    const resolvedRole = appRole === 'superadmin' ? 'superadmin' : appRole;
+    const resolvedRole = appRole === 'superadmin' ? 'superadmin' : mapBackendRolesToApp(data.user.roles || []);
+    const safeUser = { ...data.user, appRole: resolvedRole };
     persistRole(data.user.email, resolvedRole);
     setToken(data.token);
-    setUser({ ...data.user, appRole: resolvedRole });
+    setUser(safeUser);
     navigate('/');
   };
 
   const logout = () => {
     setToken(null);
     setUser(null);
+    setAuthToken(null);
     navigate('/login');
   };
 
@@ -87,14 +103,14 @@ export function AuthProvider({ children }) {
       token,
       user,
       isAuthenticated: Boolean(token),
-      role: user?.appRole || deriveAppRole(user),
-      appRole: user?.appRole || deriveAppRole(user),
+      isLoading,
+      appRole: user?.appRole || mapBackendRolesToApp(user?.roles || []),
       roles: user?.roles || [],
       login,
       logout,
       register,
     }),
-    [token, user]
+    [token, user, isLoading]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

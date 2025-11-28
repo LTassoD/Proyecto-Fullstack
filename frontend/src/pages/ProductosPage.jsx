@@ -2,15 +2,25 @@ import { useEffect, useState } from 'react';
 import SurfaceCard from '../ui/atoms/SurfaceCard';
 import StatCard from '../ui/molecules/StatCard';
 import AccentButton from '../ui/atoms/AccentButton';
-import { createProducto, deleteProducto, fetchProductos } from '../services/api';
+import { createProducto, deleteProducto, fetchProductos, updateProducto } from '../services/api';
+import { useAuth } from '../components/AuthProvider';
 
 export default function ProductosPage() {
+  const { appRole } = useAuth();
   const [productos, setProductos] = useState([]);
   const [form, setForm] = useState({ nombre: '', descripcion: '', precio: '' });
+  const [editingId, setEditingId] = useState(null);
+  const [error, setError] = useState(null);
 
   const load = async () => {
-    const data = await fetchProductos();
-    setProductos(data);
+    try {
+      const data = await fetchProductos();
+      setProductos(data);
+      setError(null);
+    } catch (err) {
+      setError(err.message || 'Error al cargar productos');
+      setProductos([]);
+    }
   };
 
   useEffect(() => {
@@ -19,14 +29,37 @@ export default function ProductosPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await createProducto({ ...form, precio: Number(form.precio) });
-    setForm({ nombre: '', descripcion: '', precio: '' });
-    await load();
+    setError(null);
+    try {
+      if (editingId) {
+        await updateProducto(editingId, { ...form, precio: Number(form.precio) });
+      } else {
+        await createProducto({ ...form, precio: Number(form.precio) });
+      }
+      setForm({ nombre: '', descripcion: '', precio: '' });
+      setEditingId(null);
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   const handleDelete = async (id) => {
-    await deleteProducto(id);
-    await load();
+    try {
+      await deleteProducto(id);
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleEdit = (producto) => {
+    setEditingId(producto.id);
+    setForm({
+      nombre: producto.nombre,
+      descripcion: producto.descripcion,
+      precio: producto.precio,
+    });
   };
 
   const total = productos.reduce((acc, p) => acc + Number(p.precio || 0), 0);
@@ -49,7 +82,8 @@ export default function ProductosPage() {
       </div>
 
       <SurfaceCard>
-        <h5 style={{ marginBottom: 12 }}>Nuevo producto</h5>
+        <h5 style={{ marginBottom: 12 }}>{editingId ? 'Editar producto' : 'Nuevo producto'}</h5>
+        {error && <div className="alert alert-danger">{error}</div>}
         <form onSubmit={handleSubmit} className="row g-2">
           <div className="col-md-4">
             <input
@@ -80,10 +114,19 @@ export default function ProductosPage() {
               required
             />
           </div>
-          <div className="col-md-2">
+          <div className="col-md-2 d-flex gap-2">
             <AccentButton className="w-100" type="submit">
-              Guardar
+              {editingId ? 'Actualizar' : 'Guardar'}
             </AccentButton>
+            {editingId && (
+              <button
+                type="button"
+                className="btn btn-outline-secondary w-100"
+                onClick={() => { setEditingId(null); setForm({ nombre: '', descripcion: '', precio: '' }); }}
+              >
+                Cancelar
+              </button>
+            )}
           </div>
         </form>
       </SurfaceCard>
@@ -109,9 +152,14 @@ export default function ProductosPage() {
                   <td>{p.descripcion}</td>
                   <td>{p.precio}</td>
                   <td className="text-end">
-                    <button className="btn btn-outline-danger btn-sm" onClick={() => handleDelete(p.id)}>
-                      Eliminar
-                    </button>
+                    <div className="d-flex justify-content-end gap-2">
+                      <button className="btn btn-outline-primary btn-sm" onClick={() => handleEdit(p)}>
+                        Editar
+                      </button>
+                      <button className="btn btn-outline-danger btn-sm" onClick={() => handleDelete(p.id)}>
+                        Eliminar
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

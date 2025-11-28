@@ -38,7 +38,7 @@ export default function RoutesConfig() {
         path="/ejecutivo"
         element={
           <ProtectedRoute>
-            <RoleRoute allowed={['ejecutivo', 'superadmin']}>
+            <RoleRoute allowed={['ejecutivo', 'superadmin', 'ADMIN']}>
               <EjecutivoDashboard />
             </RoleRoute>
           </ProtectedRoute>
@@ -48,7 +48,7 @@ export default function RoutesConfig() {
         path="/coordinador"
         element={
           <ProtectedRoute>
-            <RoleRoute allowed={['coordinador', 'superadmin']}>
+            <RoleRoute allowed={['coordinador', 'superadmin', 'COORDINADOR']}>
               <CoordinadorDashboard />
             </RoleRoute>
           </ProtectedRoute>
