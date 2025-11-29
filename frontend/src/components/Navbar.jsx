@@ -2,7 +2,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from './AuthProvider';
 
 export default function Navbar() {
-  const { isAuthenticated, role, logout } = useAuth();
+  const { isAuthenticated, appRole, logout } = useAuth();
 
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-dark">
@@ -50,18 +50,22 @@ export default function Navbar() {
                     Login
                   </NavLink>
                 </li>
-                <li className="nav-item">
-                  <NavLink className="nav-link" to="/register">
-                    Registro
-                  </NavLink>
-                </li>
               </>
             ) : (
-              <li className="nav-item">
-                <button className="btn btn-outline-light btn-sm" onClick={logout}>
-                  Salir
-                </button>
-              </li>
+              <>
+                {appRole === 'superadmin' && (
+                  <li className="nav-item">
+                    <NavLink className="nav-link" to="/register">
+                      Crear usuario
+                    </NavLink>
+                  </li>
+                )}
+                <li className="nav-item">
+                  <button className="btn btn-outline-light btn-sm" onClick={logout}>
+                    Salir
+                  </button>
+                </li>
+              </>
             )}
           </ul>
         </div>

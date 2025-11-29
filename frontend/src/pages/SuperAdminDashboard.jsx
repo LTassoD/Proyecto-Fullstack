@@ -22,7 +22,12 @@ export default function SuperAdminDashboard() {
     <DashboardTemplate
       title="Panel Superadministrador"
       subtitle="Control global de operaciones, catálogo y equipos"
-      actions={<AccentButton onClick={() => window.location.assign('/productos')}>Gestionar catálogo</AccentButton>}
+      actions={(
+        <div className="d-flex gap-2">
+          <AccentButton variant="soft" onClick={() => window.location.assign('/register')}>Crear usuario</AccentButton>
+          <AccentButton onClick={() => window.location.assign('/productos')}>Gestionar catálogo</AccentButton>
+        </div>
+      )}
     >
       <div className="grid grid-2">
         {highlights.map((item) => (

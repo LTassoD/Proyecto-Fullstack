@@ -21,6 +21,12 @@ export function RoleRoute({ allowed = [], children }) {
   const normalizedAllowed = allowed.map((r) => r.toString().toUpperCase());
   const hasBackendRole = roles?.some((r) => normalizedAllowed.includes(r.toUpperCase()));
   const hasAppRole = normalizedAllowed.includes(appRole?.toUpperCase());
-  if (!hasBackendRole && !hasAppRole) return <Navigate to="/" replace />;
+  if (!hasBackendRole && !hasAppRole) {
+    // Redirige al dashboard propio si la ruta no está permitida para el rol actual
+    if (appRole === 'coordinador') return <Navigate to="/coordinador" replace />;
+    if (appRole === 'ejecutivo') return <Navigate to="/ejecutivo" replace />;
+    if (appRole === 'superadmin') return <Navigate to="/superadmin" replace />;
+    return <Navigate to="/" replace />;
+  }
   return children;
 }

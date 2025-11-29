@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 record LoginRequest(@Email @NotBlank String email, @NotBlank String password) { }
@@ -35,6 +36,7 @@ public class AuthController {
 
     @PostMapping("/register")
     @Operation(summary = "Registra usuario y devuelve JWT + usuario")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
         return ResponseEntity.ok(authService.register(
                 request.name(),

@@ -65,6 +65,11 @@ export default function TopNav() {
             <div style={{ fontWeight: 700 }}>{user?.name}</div>
             <div className="muted" style={{ fontSize: 13 }}>{user?.email}</div>
           </div>
+          {appRole === 'superadmin' && (
+            <AccentButton variant="soft" onClick={() => navigate('/register')}>
+              Crear usuario
+            </AccentButton>
+          )}
           <AccentButton variant="ghost" onClick={() => { logout(); navigate('/login'); }}>
             Salir
           </AccentButton>
@@ -72,7 +77,6 @@ export default function TopNav() {
       ) : (
         <div style={{ display: 'flex', gap: 8 }}>
           <AccentButton variant="ghost" onClick={() => navigate('/login')}>Ingresar</AccentButton>
-          <AccentButton onClick={() => navigate('/register')}>Crear cuenta</AccentButton>
         </div>
       )}
     </header>

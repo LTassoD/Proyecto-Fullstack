@@ -14,7 +14,16 @@ export default function RoutesConfig() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      <Route
+        path="/register"
+        element={
+          <ProtectedRoute>
+            <RoleRoute allowed={['superadmin']}>
+              <RegisterPage />
+            </RoleRoute>
+          </ProtectedRoute>
+        }
+      />
 
       <Route
         path="/"
