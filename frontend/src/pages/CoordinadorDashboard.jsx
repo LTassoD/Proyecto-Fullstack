@@ -47,7 +47,29 @@ export default function CoordinadorDashboard() {
     patente: '', tipoCamion: '', vencimientoRevision: ''
   });
   const [error, setError] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loadingHoja, setLoadingHoja] = useState(false);
+  const [loadingConductor, setLoadingConductor] = useState(false);
+  const [loadingCamion, setLoadingCamion] = useState(false);
+
+  const getVencimientoEstado = (fecha) => {
+    if (!fecha) {
+      return { label: 'Sin fecha', tone: 'muted' };
+    }
+    const hoy = new Date();
+    const vencimiento = new Date(fecha);
+    if (Number.isNaN(vencimiento.getTime())) {
+      return { label: 'Fecha inválida', tone: 'muted' };
+    }
+    const diffMs = vencimiento.getTime() - hoy.getTime();
+    const diffDias = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+    if (diffDias < 0) {
+      return { label: 'Vencida', tone: 'danger' };
+    }
+    if (diffDias <= 7) {
+      return { label: 'Próximo a vencer', tone: 'warning' };
+    }
+    return { label: 'Vigente', tone: 'success' };
+  };
 
   const loadAll = async () => {
     try {
@@ -76,7 +98,7 @@ export default function CoordinadorDashboard() {
 
   const handleCreateHoja = async (e) => {
     e.preventDefault();
-    setLoading(true);
+    setLoadingHoja(true);
     try {
       await createHojaRuta(formHoja);
       setFormHoja({
@@ -95,25 +117,25 @@ export default function CoordinadorDashboard() {
     } catch (err) {
       setError(err.message || 'Error al crear hoja de ruta');
     } finally {
-      setLoading(false);
+      setLoadingHoja(false);
     }
   };
 
   const handleDeleteHoja = async (id) => {
-    setLoading(true);
+    setLoadingHoja(true);
     try {
       await deleteHojaRuta(id);
       await loadAll();
     } catch (err) {
       setError(err.message || 'Error al eliminar hoja');
     } finally {
-      setLoading(false);
+      setLoadingHoja(false);
     }
   };
 
   const handleSaveConductor = async (e) => {
     e.preventDefault();
-    setLoading(true);
+    setLoadingConductor(true);
     try {
       if (editingConductor) {
         await updateConductor(editingConductor, formConductor);
@@ -126,7 +148,7 @@ export default function CoordinadorDashboard() {
     } catch (err) {
       setError(err.message || 'Error al guardar conductor');
     } finally {
-      setLoading(false);
+      setLoadingConductor(false);
     }
   };
 
@@ -142,20 +164,20 @@ export default function CoordinadorDashboard() {
   };
 
   const handleDeleteConductor = async (id) => {
-    setLoading(true);
+    setLoadingConductor(true);
     try {
       await deleteConductor(id);
       await loadAll();
     } catch (err) {
       setError(err.message || 'Error al eliminar conductor');
     } finally {
-      setLoading(false);
+      setLoadingConductor(false);
     }
   };
 
   const handleSaveCamion = async (e) => {
     e.preventDefault();
-    setLoading(true);
+    setLoadingCamion(true);
     try {
       if (editingCamion) {
         await updateCamion(editingCamion, formCamion);
@@ -168,7 +190,7 @@ export default function CoordinadorDashboard() {
     } catch (err) {
       setError(err.message || 'Error al guardar camión');
     } finally {
-      setLoading(false);
+      setLoadingCamion(false);
     }
   };
 
@@ -183,14 +205,14 @@ export default function CoordinadorDashboard() {
   };
 
   const handleDeleteCamion = async (id) => {
-    setLoading(true);
+    setLoadingCamion(true);
     try {
       await deleteCamion(id);
       await loadAll();
     } catch (err) {
       setError(err.message || 'Error al eliminar camión');
     } finally {
-      setLoading(false);
+      setLoadingCamion(false);
     }
   };
 
@@ -231,15 +253,15 @@ export default function CoordinadorDashboard() {
               </div>
               <div className="grid grid-2" style={{ gap: 10 }}>
                 <input className="form-control" placeholder="Tipo retiro" value={formHoja.tipoRetiro} onChange={(e) => setFormHoja({ ...formHoja, tipoRetiro: e.target.value })} required />
-                <input className="form-control" placeholder="Cliente disposición final" value={formHoja.clienteDisposicionFinal} onChange={(e) => setFormHoja({ ...formHoja, clienteDisposicionFinal: e.target.value })} />
-              </div>
-              <input className="form-control" placeholder="Dirección disposición final" value={formHoja.direccionDisposicionFinal} onChange={(e) => setFormHoja({ ...formHoja, direccionDisposicionFinal: e.target.value })} />
-              <div style={{ textAlign: 'right' }}>
-                <AccentButton type="submit" disabled={loading}>{loading ? 'Guardando...' : 'Guardar hoja'}</AccentButton>
-              </div>
-            </form>
-          )}
-        </SurfaceCard>
+              <input className="form-control" placeholder="Cliente disposición final" value={formHoja.clienteDisposicionFinal} onChange={(e) => setFormHoja({ ...formHoja, clienteDisposicionFinal: e.target.value })} />
+            </div>
+            <input className="form-control" placeholder="Dirección disposición final" value={formHoja.direccionDisposicionFinal} onChange={(e) => setFormHoja({ ...formHoja, direccionDisposicionFinal: e.target.value })} />
+            <div style={{ textAlign: 'right' }}>
+                <AccentButton type="submit" disabled={loadingHoja}>{loadingHoja ? 'Guardando...' : 'Guardar hoja'}</AccentButton>
+            </div>
+          </form>
+        )}
+      </SurfaceCard>
 
         <SurfaceCard>
           <div className="d-flex justify-content-between align-items-center mb-2">
@@ -266,13 +288,14 @@ export default function CoordinadorDashboard() {
                   <input className="form-control" placeholder="Acreditaciones" value={formConductor.acreditaciones} onChange={(e) => setFormConductor({ ...formConductor, acreditaciones: e.target.value })} />
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <AccentButton type="submit" disabled={loading}>{loading ? 'Guardando...' : editingConductor ? 'Actualizar' : 'Crear conductor'}</AccentButton>
+                  <AccentButton type="submit" disabled={loadingConductor}>{loadingConductor ? 'Guardando...' : editingConductor ? 'Actualizar' : 'Crear conductor'}</AccentButton>
                 </div>
               </form>
               <div className="table-responsive mb-3">
                 <table className="table align-middle">
                   <thead>
                     <tr>
+                      <th>ID</th>
                       <th>Nombre</th>
                       <th>RUT</th>
                       <th>Licencia</th>
@@ -283,17 +306,18 @@ export default function CoordinadorDashboard() {
                   <tbody>
                     {conductores.map((c) => (
                       <tr key={c.id}>
-                      <td>{c.nombre}</td>
-                      <td>{c.rut}</td>
-                      <td>{c.licencia}</td>
-                      <td>{c.acreditaciones}</td>
-                      <td className="text-end d-flex gap-2 justify-content-end">
-                        <button className="btn btn-outline-primary btn-sm" type="button" onClick={() => handleEditConductor(c)}>Editar</button>
-                        <button className="btn btn-outline-danger btn-sm" type="button" onClick={() => handleDeleteConductor(c.id)}>Eliminar</button>
-                      </td>
+                        <td>{c.id}</td>
+                        <td>{c.nombre}</td>
+                        <td>{c.rut}</td>
+                        <td>{c.licencia}</td>
+                        <td>{c.acreditaciones}</td>
+                        <td className="text-end d-flex gap-2 justify-content-end">
+                          <button className="btn btn-outline-primary btn-sm" type="button" onClick={() => handleEditConductor(c)} disabled={loadingConductor}>Editar</button>
+                          <button className="btn btn-outline-danger btn-sm" type="button" onClick={() => handleDeleteConductor(c.id)} disabled={loadingConductor}>Eliminar</button>
+                        </td>
                       </tr>
                     ))}
-                    {conductores.length === 0 && <tr><td colSpan={5} className="text-center text-muted">Sin conductores</td></tr>}
+                    {conductores.length === 0 && <tr><td colSpan={6} className="text-center text-muted">Sin conductores</td></tr>}
                   </tbody>
                 </table>
               </div>
@@ -309,13 +333,14 @@ export default function CoordinadorDashboard() {
                   <input className="form-control" type="date" placeholder="Venc. revisión" value={formCamion.vencimientoRevision || ''} onChange={(e) => setFormCamion({ ...formCamion, vencimientoRevision: e.target.value })} />
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <AccentButton type="submit" disabled={loading}>{loading ? 'Guardando...' : editingCamion ? 'Actualizar' : 'Crear camión'}</AccentButton>
+                  <AccentButton type="submit" disabled={loadingCamion}>{loadingCamion ? 'Guardando...' : editingCamion ? 'Actualizar' : 'Crear camión'}</AccentButton>
                 </div>
               </form>
               <div className="table-responsive">
                 <table className="table align-middle">
                   <thead>
                     <tr>
+                      <th>ID</th>
                       <th>Patente</th>
                       <th>Tipo</th>
                       <th>Venc. revisión</th>
@@ -325,16 +350,29 @@ export default function CoordinadorDashboard() {
                   <tbody>
                     {camiones.map((c) => (
                       <tr key={c.id}>
+                        <td>{c.id}</td>
                         <td>{c.patente}</td>
                         <td>{c.tipoCamion}</td>
-                        <td>{c.vencimientoRevision || '—'}</td>
+                        <td>
+                          <div className="d-flex flex-column">
+                            <span>{c.vencimientoRevision || '—'}</span>
+                            {c.vencimientoRevision && (() => {
+                              const estado = getVencimientoEstado(c.vencimientoRevision);
+                              return (
+                                <StatusPill tone={estado.tone}>
+                                  {estado.label}
+                                </StatusPill>
+                              );
+                            })()}
+                          </div>
+                        </td>
                         <td className="text-end d-flex gap-2 justify-content-end">
-                          <button className="btn btn-outline-primary btn-sm" type="button" onClick={() => handleEditCamion(c)}>Editar</button>
-                          <button className="btn btn-outline-danger btn-sm" type="button" onClick={() => handleDeleteCamion(c.id)}>Eliminar</button>
+                          <button className="btn btn-outline-primary btn-sm" type="button" onClick={() => handleEditCamion(c)} disabled={loadingCamion}>Editar</button>
+                          <button className="btn btn-outline-danger btn-sm" type="button" onClick={() => handleDeleteCamion(c.id)} disabled={loadingCamion}>Eliminar</button>
                         </td>
                       </tr>
                     ))}
-                    {camiones.length === 0 && <tr><td colSpan={4} className="text-center text-muted">Sin camiones</td></tr>}
+                    {camiones.length === 0 && <tr><td colSpan={5} className="text-center text-muted">Sin camiones</td></tr>}
                   </tbody>
                 </table>
               </div>
@@ -371,7 +409,7 @@ export default function CoordinadorDashboard() {
                   <td>{h.tipoRetiro}</td>
                   <td>{h.clienteDisposicionFinal} · {h.direccionDisposicionFinal}</td>
                   <td className="text-end">
-                    <button className="btn btn-outline-danger btn-sm" onClick={() => handleDeleteHoja(h.id)}>Eliminar</button>
+                    <button className="btn btn-outline-danger btn-sm" onClick={() => handleDeleteHoja(h.id)} disabled={loadingHoja}>Eliminar</button>
                   </td>
                 </tr>
               ))}
